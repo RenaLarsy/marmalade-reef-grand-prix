@@ -15,6 +15,12 @@ past the pack if they find it.
 
 - **Drift with intent:** hold SHIFT while steering through a bend; blue
   sparks turn orange, release for a boost that reads.
+- **Wake Draft:** tuck in right behind a rival and ride the reef wake they
+  churn up — the HUD meter fills, gaps ahead/behind tick live in seconds,
+  and a full meter throws you past with a boost.
+- **Tidal Surge:** on the final lap the tide turns and runs harder through
+  the Tidepool Cut, so the brave shortcut line is worth most exactly when
+  the race is decided.
 - **Comeback items:** glowing ? boxes float in rows of five. The further
   back you are, the stronger the roll — Comet Boost, Bubble Shield, Pepper
   Popper (spins a rival exactly once), Tide Magnet, and the Triple Comet

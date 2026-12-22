@@ -102,7 +102,7 @@ function handleEvents(events) {
       const lapTime = state.raceTime - state.lapStart;
       if (event.lap > 2 && (!state.bestLap || lapTime < state.bestLap)) state.bestLap = lapTime;
       state.lapStart = state.raceTime;
-      if (event.lap === RACE.laps) { audio.lap(true); banner("FINAL LAP!", "One more time around the reef", "#ff8fab", 2.2); }
+      if (event.lap === RACE.laps) { audio.lap(true); banner("FINAL LAP!", "🌊 The Tidal Surge is running — the Tidepool Cut pulls harder now", "#ff8fab", 2.4); }
       else if (event.lap > 1 && event.lap < RACE.laps) { audio.lap(false); banner(`LAP ${event.lap}`, "", "#4dd8ff", 1.4); }
     }
     if (event.type === "finish") {
@@ -138,6 +138,43 @@ function bumpKarts() {
         b.bump = Math.max(b.bump, 0.5);
       }
     }
+  }
+}
+
+// Wake Draft: tuck in right behind a rival and the reef water they churn
+// up pulls you along. The HUD meter fills while you hold the wake; full
+// meter spends itself as a boost. Gaps to the karts ahead/behind are
+// tracked here too, in seconds at current speed, for the HUD readout.
+function updateWake(dt) {
+  const player = state.player;
+  const sorted = [...state.karts].sort((a, b) => a.place - b.place);
+  const at = sorted.indexOf(player);
+  const pace = Math.max(player.speed, RACE.topSpeed * 0.35);
+  player.gapAhead = at > 0 ? (sorted[at - 1].z - player.z) / pace : null;
+  player.gapBehind = at < sorted.length - 1 ? (player.z - sorted[at + 1].z) / pace : null;
+
+  let target = null;
+  for (const kart of state.karts) {
+    if (kart.isPlayer || kart.spin > 0) continue;
+    const dz = kart.z - player.z;
+    if (dz > RACE.segmentLength * 1.2 && dz < RACE.segmentLength * 7 &&
+        Math.abs(kart.lane - player.lane) < 0.38) {
+      if (!target || dz < target.z - player.z) target = kart;
+    }
+  }
+  player.wakeTarget = target;
+  if (target && player.speed > RACE.topSpeed * 0.5 && player.spin <= 0) {
+    player.wakeCharge = Math.min(1, player.wakeCharge + dt / 1.4);
+    if (rng() < 0.6) burst(640 + (rng() - 0.5) * 200, 690, "#b8f1ff", 2);
+    if (player.wakeCharge >= 1) {
+      player.wakeCharge = 0;
+      player.boost = Math.max(player.boost, 0.85);
+      audio.boost();
+      banner("🌊 WAKE DRAFT!", "The reef wake throws you past — go!", "#4dd8ff", 1.5);
+      burst(640, 640, "#4dd8ff", 30);
+    }
+  } else {
+    player.wakeCharge = Math.max(0, player.wakeCharge - dt / 2.2);
   }
 }
 
@@ -198,6 +235,7 @@ function update(dt) {
       rivalItemBrain(kart, dt, events);
     }
     bumpKarts();
+    if (state.phase === "racing") updateWake(dt);
     for (const kart of state.karts) collectItemBoxes(kart, state.track, dt, rng, events);
     state.hazards = updateHazards(state.hazards, state.karts, dt, events);
     updatePlaces(state.karts, state.track);
@@ -212,6 +250,12 @@ function update(dt) {
       state.shortcutBannerShown = true;
       banner("TIDEPOOL CUT!", "You found the shortcut — ride the tide!", "#ffd60a", 2.2);
       audio.itemBox();
+    }
+    if (player.tidalSurge && !state.surgeBannerShown) {
+      state.surgeBannerShown = true;
+      banner("🌊 TIDAL SURGE!", "Final-lap tide — the Cut carries you faster!", "#4dd8ff", 2.2);
+      audio.boost();
+      burst(640, 660, "#4dd8ff", 34);
     }
     if (player.drifting && Math.abs(player.drift) > 0.55 && rng() < 0.5) {
       burst(640 + (rng() - 0.5) * 260, 668, "#ffb703", 3);

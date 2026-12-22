@@ -609,6 +609,32 @@ export function drawHud(ctx, state) {
   ctx.fillStyle = "#ffe9a8";
   ctx.fillText(section.toUpperCase(), W / 2, 44);
 
+  // Wake Draft meter + live gaps, under the section pill: how close the
+  // kart ahead is, how close the one behind is, and whether riding a
+  // rival's reef wake is charging your next boost.
+  if (state.phase === "racing") {
+    const gap = (v) => v === null || v === undefined ? "—" : v.toFixed(1) + "s";
+    const label = `🌊 WAKE DRAFT  ▲ ${gap(player.gapAhead)}  ▼ ${gap(player.gapBehind)}`;
+    ctx.font = "900 19px Verdana, sans-serif";
+    const ww = Math.max(360, ctx.measureText(label).width + 48);
+    ctx.fillStyle = player.wakeTarget ? "rgba(14,84,110,0.88)" : "rgba(34,28,53,0.66)";
+    roundRect(ctx, W / 2 - ww / 2, 72, ww, 52, 16);
+    ctx.fill();
+    ctx.strokeStyle = player.wakeTarget ? "#4dd8ff" : "rgba(184,241,255,0.45)";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.fillStyle = "#dff6ff";
+    ctx.fillText(label, W / 2, 92);
+    ctx.fillStyle = "rgba(255,247,232,0.25)";
+    roundRect(ctx, W / 2 - ww / 2 + 16, 106, ww - 32, 9, 5);
+    ctx.fill();
+    if (player.wakeCharge > 0.01) {
+      ctx.fillStyle = player.wakeCharge > 0.8 ? "#ffd60a" : "#4dd8ff";
+      roundRect(ctx, W / 2 - ww / 2 + 16, 106, (ww - 32) * player.wakeCharge, 9, 5);
+      ctx.fill();
+    }
+  }
+
   drawItemSlot(ctx, state);
   drawMinimap(ctx, state);
   drawStandings(ctx, state);
@@ -843,7 +869,7 @@ export function drawTitle(ctx, state) {
 export function drawFinish(ctx, state) {
   const player = state.player;
   ctx.save();
-  ctx.fillStyle = "rgba(34,28,53,0.55)";
+  ctx.fillStyle = "rgba(34,28,53,0.72)";
   ctx.fillRect(0, 0, W, H);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -906,10 +932,10 @@ export function render(ctx, state) {
   drawSky(ctx, state);
 
   const gridView = state.phase === "grid" || state.phase === "title";
-  const rawCameraZ = gridView ? track.length - 4400 : player.z - RACE.segmentLength * 2.1;
+  const rawCameraZ = gridView ? track.length - 2700 : player.z - RACE.segmentLength * 2.1;
   const cameraZ = ((rawCameraZ % track.length) + track.length) % track.length;
   const playerSeg = segmentAt(track, player.z);
-  const cameraY = RACE.cameraHeight + (gridView ? 1050 : playerSeg.p1.world.y);
+  const cameraY = RACE.cameraHeight + (gridView ? 720 : playerSeg.p1.world.y);
   const cameraX = gridView ? 0 : player.lane * RACE.roadHalfWidth * 0.82;
   const baseSeg = segmentAt(track, cameraZ);
   const basePct = ((cameraZ % RACE.segmentLength) + RACE.segmentLength) % RACE.segmentLength / RACE.segmentLength;
