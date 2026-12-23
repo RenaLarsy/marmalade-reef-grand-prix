@@ -38,11 +38,6 @@ export function createKart(racerIndex, gridSlot) {
     bump: 0,
     offRoad: false,
     onShortcut: false,
-    wakeCharge: 0,     // 0..1, fills in a rival's reef wake (see main.js)
-    wakeTarget: null,  // the kart whose wake we are riding, if any
-    gapAhead: null,    // seconds to the kart one place ahead
-    gapBehind: null,   // seconds to the kart one place behind
-    tidalSurge: false, // final-lap tide running through the Tidepool Cut
   };
 }
 
@@ -127,11 +122,8 @@ export function driveKart(kart, input, dt, track, events) {
   kart.lane = clamp(kart.lane, -1.85, 1.85);
 
   // Advance. The shortcut's tide current carries you a little further per
-  // second — that, plus the shorter line, is the whole secret. On the final
-  // lap the tide turns: the Tidal Surge runs harder through the Cut, so the
-  // brave line is worth even more exactly when the race is decided.
-  kart.tidalSurge = kart.onShortcut && kart.lap >= RACE.laps;
-  const carry = kart.tidalSurge ? 1.30 : kart.onShortcut ? 1.16 : 1;
+  // second — that, plus the shorter line, is the whole secret.
+  const carry = kart.onShortcut ? 1.16 : 1;
   const beforeLap = Math.floor(kart.z / track.length);
   kart.z += kart.speed * dt * carry;
   const afterLap = Math.floor(kart.z / track.length);

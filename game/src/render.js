@@ -273,9 +273,6 @@ export function drawKart(ctx, kart, x, y, size, time, showName) {
   ctx.fillStyle = bodyGrad;
   roundRect(ctx, -50 * s, -58 * s, 100 * s, 58 * s, 20 * s);
   ctx.fill();
-  ctx.strokeStyle = "rgba(34,28,53,0.85)";
-  ctx.lineWidth = 3.5 * s;
-  ctx.stroke();
   ctx.fillStyle = "rgba(255,255,255,0.35)";
   roundRect(ctx, -42 * s, -54 * s, 84 * s, 13 * s, 7 * s);
   ctx.fill();
@@ -366,7 +363,9 @@ export function drawKart(ctx, kart, x, y, size, time, showName) {
   }
   ctx.restore();
 
-  if (showName && size > 46) {
+  // Name tags only on nearby karts: far tags pile up unreadably on the
+  // grid, and the standings panel already names the whole field.
+  if (showName && size > 98) {
     ctx.save();
     ctx.font = "800 15px Verdana, sans-serif";
     ctx.textAlign = "center";
@@ -539,9 +538,17 @@ export function drawScenery(ctx, kind, x, y, size, time) {
       }
     }
     ctx.fillStyle = "#ffd60a";
-    ctx.font = `900 ${34 * s}px Verdana, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
+    // Fit the arch lettering inside its banner at every distance, so the
+    // finish shot reads clean instead of clipping past the pillars.
+    let archFont = 34 * s;
+    ctx.font = `900 ${archFont}px Verdana, sans-serif`;
+    const archWidth = ctx.measureText("MARMALADE REEF GRAND PRIX").width;
+    if (archWidth > 616 * s) {
+      archFont *= (616 * s) / archWidth;
+      ctx.font = `900 ${archFont}px Verdana, sans-serif`;
+    }
     ctx.fillText("MARMALADE REEF GRAND PRIX", 0, -262 * s);
   }
   ctx.restore();
@@ -582,8 +589,8 @@ export function drawHud(ctx, state) {
   ctx.fillText(`LAP ${Math.min(player.lap, RACE.laps)}/${RACE.laps}`, 42, 104);
   if (player.lap === RACE.laps && !player.finished) {
     ctx.fillStyle = "#ff8fab";
-    ctx.font = "900 19px Verdana, sans-serif";
-    ctx.fillText("FINAL LAP!", 172, 104);
+    ctx.font = "900 16px Verdana, sans-serif";
+    ctx.fillText("FINAL LAP!", 158, 104);
   }
 
   // Race clock and speed, top right.
@@ -611,32 +618,6 @@ export function drawHud(ctx, state) {
   ctx.fill();
   ctx.fillStyle = "#ffe9a8";
   ctx.fillText(section.toUpperCase(), W / 2, 44);
-
-  // Wake Draft meter + live gaps, under the section pill: how close the
-  // kart ahead is, how close the one behind is, and whether riding a
-  // rival's reef wake is charging your next boost.
-  if (state.phase === "racing") {
-    const gap = (v) => v === null || v === undefined ? "—" : v.toFixed(1) + "s";
-    const label = `WAKE DRAFT  ▲${gap(player.gapAhead)}  ▼${gap(player.gapBehind)}`;
-    ctx.font = "900 21px Verdana, sans-serif";
-    const ww = Math.max(330, ctx.measureText(label).width + 48);
-    ctx.fillStyle = player.wakeTarget ? "rgba(14,84,110,0.88)" : "rgba(34,28,53,0.66)";
-    roundRect(ctx, W / 2 - ww / 2, 72, ww, 52, 16);
-    ctx.fill();
-    ctx.strokeStyle = player.wakeTarget ? "#4dd8ff" : "rgba(184,241,255,0.45)";
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-    ctx.fillStyle = "#dff6ff";
-    ctx.fillText(label, W / 2, 92);
-    ctx.fillStyle = "rgba(255,247,232,0.25)";
-    roundRect(ctx, W / 2 - ww / 2 + 16, 104, ww - 32, 12, 6);
-    ctx.fill();
-    if (player.wakeCharge > 0.01) {
-      ctx.fillStyle = player.wakeCharge > 0.8 ? "#ffd60a" : "#4dd8ff";
-      roundRect(ctx, W / 2 - ww / 2 + 16, 104, (ww - 32) * player.wakeCharge, 12, 6);
-      ctx.fill();
-    }
-  }
 
   drawItemSlot(ctx, state);
   drawMinimap(ctx, state);
@@ -742,12 +723,12 @@ function drawStandings(ctx, state) {
   const sorted = [...state.karts].sort((a, b) => a.place - b.place);
   const x = 22, y = 140;
   ctx.fillStyle = "rgba(34,28,53,0.62)";
-  roundRect(ctx, x, y, 178, sorted.length * 24 + 14, 14);
+  roundRect(ctx, x, y, 196, sorted.length * 27 + 16, 14);
   ctx.fill();
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   sorted.forEach((kart, i) => {
-    const ry = y + 19 + i * 24;
+    const ry = y + 22 + i * 27;
     ctx.fillStyle = kart.racer.body;
     ctx.beginPath();
     ctx.arc(x + 22, ry, 8, 0, Math.PI * 2);
@@ -758,7 +739,7 @@ function drawStandings(ctx, state) {
     if (kart.finished) {
       ctx.fillStyle = "#37c978";
       ctx.font = "900 14px Verdana, sans-serif";
-      ctx.fillText("FIN", x + 140, ry);
+      ctx.fillText("FIN", x + 156, ry);
     }
   });
 }
@@ -872,7 +853,7 @@ export function drawTitle(ctx, state) {
 export function drawFinish(ctx, state) {
   const player = state.player;
   ctx.save();
-  ctx.fillStyle = "rgba(34,28,53,0.72)";
+  ctx.fillStyle = "rgba(34,28,53,0.55)";
   ctx.fillRect(0, 0, W, H);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -935,10 +916,10 @@ export function render(ctx, state) {
   drawSky(ctx, state);
 
   const gridView = state.phase === "grid" || state.phase === "title";
-  const rawCameraZ = gridView ? track.length - 2700 : player.z - RACE.segmentLength * 2.1;
+  const rawCameraZ = gridView ? track.length - 4400 : player.z - RACE.segmentLength * 2.1;
   const cameraZ = ((rawCameraZ % track.length) + track.length) % track.length;
   const playerSeg = segmentAt(track, player.z);
-  const cameraY = RACE.cameraHeight + (gridView ? 720 : playerSeg.p1.world.y);
+  const cameraY = RACE.cameraHeight + (gridView ? 1050 : playerSeg.p1.world.y);
   const cameraX = gridView ? 0 : player.lane * RACE.roadHalfWidth * 0.82;
   const baseSeg = segmentAt(track, cameraZ);
   const basePct = ((cameraZ % RACE.segmentLength) + RACE.segmentLength) % RACE.segmentLength / RACE.segmentLength;

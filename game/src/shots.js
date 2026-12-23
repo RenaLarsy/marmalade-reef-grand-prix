@@ -44,12 +44,7 @@ export function applyShotPreset(state, name) {
     ];
     rivals.forEach((kart, i) => placeKart(kart, track, 2, spots[i][0], spots[i][1], 0.9));
     updatePlaces(karts, track);
-    // Stage the Wake Draft readout honestly: charge part-full, gaps live.
-    player.wakeCharge = 0.72;
-    player.wakeTarget = rivals[2];
-    player.gapAhead = 0.4;
-    player.gapBehind = 0.6;
-    state.banner = { text: "DRIFT BOOST!", sub: "Drift the bend. Ride the wake. Boost past.", until: state.time + 999, colour: "#4dd8ff" };
+    state.banner = { text: "DRIFT BOOST!", sub: "Charge the bend, release on the straight", until: state.time + 999, colour: "#4dd8ff" };
     return true;
   }
 
@@ -71,20 +66,15 @@ export function applyShotPreset(state, name) {
     rivals[5].spin = 0.55; // a pepper just landed: exactly one spin
     state.hazards.push({ z: player.z - RACE.segmentLength * 2.4, lane: -0.35, owner: player, life: 20, armed: 0 });
     updatePlaces(karts, track);
-    state.banner = { text: "TRIPLE COMET!", sub: "Last place rolls the best items", until: state.time + 999, colour: "#ffd60a" };
+    state.banner = { text: "TRIPLE COMET!", sub: "Last place rolls the best items — comeback time", until: state.time + 999, colour: "#ffd60a" };
     return true;
   }
 
   if (name === "finish") {
-    // Over the line first: the podium board, confetti in the air, the
-    // pack still racing behind — the moment the whole Grand Prix is for.
-    state.phase = "finished";
+    // Crossing the arch first on the final lap, confetti in the air.
+    state.phase = "racing";
     state.raceTime = 118.44;
-    state.bestLap = 38.21;
-    state.finishedAt = state.time;
-    placeKart(player, track, 3, 0.992, 0, 1.02);
-    player.finished = true;
-    player.finishTime = 118.44;
+    placeKart(player, track, 3, 0.986, 0, 1.02);
     player.boost = 0.8;
     player.item = "bubble";
     const spots = [
@@ -93,7 +83,7 @@ export function applyShotPreset(state, name) {
     ];
     rivals.forEach((kart, i) => placeKart(kart, track, 3, spots[i][0], spots[i][1], 0.95));
     updatePlaces(karts, track);
-    state.banner = null;
+    state.banner = { text: "🏁 FINAL LAP — 1st!", sub: "Cross the arch first to win the Grand Prix", until: state.time + 999, colour: "#ffd60a" };
     const colours = ["#e8483f", "#ffd60a", "#37c978", "#4dd8ff", "#c77dff", "#ff8fab"];
     for (let i = 0; i < 130; i++) {
       state.particles.push({
