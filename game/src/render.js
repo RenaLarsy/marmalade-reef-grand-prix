@@ -273,6 +273,9 @@ export function drawKart(ctx, kart, x, y, size, time, showName) {
   ctx.fillStyle = bodyGrad;
   roundRect(ctx, -50 * s, -58 * s, 100 * s, 58 * s, 20 * s);
   ctx.fill();
+  ctx.strokeStyle = "rgba(34,28,53,0.85)";
+  ctx.lineWidth = 3.5 * s;
+  ctx.stroke();
   ctx.fillStyle = "rgba(255,255,255,0.35)";
   roundRect(ctx, -42 * s, -54 * s, 84 * s, 13 * s, 7 * s);
   ctx.fill();
@@ -614,9 +617,9 @@ export function drawHud(ctx, state) {
   // rival's reef wake is charging your next boost.
   if (state.phase === "racing") {
     const gap = (v) => v === null || v === undefined ? "—" : v.toFixed(1) + "s";
-    const label = `🌊 WAKE DRAFT  ▲ ${gap(player.gapAhead)}  ▼ ${gap(player.gapBehind)}`;
-    ctx.font = "900 19px Verdana, sans-serif";
-    const ww = Math.max(360, ctx.measureText(label).width + 48);
+    const label = `WAKE DRAFT  ▲${gap(player.gapAhead)}  ▼${gap(player.gapBehind)}`;
+    ctx.font = "900 21px Verdana, sans-serif";
+    const ww = Math.max(330, ctx.measureText(label).width + 48);
     ctx.fillStyle = player.wakeTarget ? "rgba(14,84,110,0.88)" : "rgba(34,28,53,0.66)";
     roundRect(ctx, W / 2 - ww / 2, 72, ww, 52, 16);
     ctx.fill();
@@ -626,11 +629,11 @@ export function drawHud(ctx, state) {
     ctx.fillStyle = "#dff6ff";
     ctx.fillText(label, W / 2, 92);
     ctx.fillStyle = "rgba(255,247,232,0.25)";
-    roundRect(ctx, W / 2 - ww / 2 + 16, 106, ww - 32, 9, 5);
+    roundRect(ctx, W / 2 - ww / 2 + 16, 104, ww - 32, 12, 6);
     ctx.fill();
     if (player.wakeCharge > 0.01) {
       ctx.fillStyle = player.wakeCharge > 0.8 ? "#ffd60a" : "#4dd8ff";
-      roundRect(ctx, W / 2 - ww / 2 + 16, 106, (ww - 32) * player.wakeCharge, 9, 5);
+      roundRect(ctx, W / 2 - ww / 2 + 16, 104, (ww - 32) * player.wakeCharge, 12, 6);
       ctx.fill();
     }
   }
@@ -739,12 +742,12 @@ function drawStandings(ctx, state) {
   const sorted = [...state.karts].sort((a, b) => a.place - b.place);
   const x = 22, y = 140;
   ctx.fillStyle = "rgba(34,28,53,0.62)";
-  roundRect(ctx, x, y, 196, sorted.length * 27 + 16, 14);
+  roundRect(ctx, x, y, 178, sorted.length * 24 + 14, 14);
   ctx.fill();
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   sorted.forEach((kart, i) => {
-    const ry = y + 22 + i * 27;
+    const ry = y + 19 + i * 24;
     ctx.fillStyle = kart.racer.body;
     ctx.beginPath();
     ctx.arc(x + 22, ry, 8, 0, Math.PI * 2);
@@ -755,7 +758,7 @@ function drawStandings(ctx, state) {
     if (kart.finished) {
       ctx.fillStyle = "#37c978";
       ctx.font = "900 14px Verdana, sans-serif";
-      ctx.fillText("FIN", x + 156, ry);
+      ctx.fillText("FIN", x + 140, ry);
     }
   });
 }

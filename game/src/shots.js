@@ -49,7 +49,7 @@ export function applyShotPreset(state, name) {
     player.wakeTarget = rivals[2];
     player.gapAhead = 0.4;
     player.gapBehind = 0.6;
-    state.banner = { text: "DRIFT BOOST!", sub: "Charge the bend, release on the straight — or ride a wake", until: state.time + 999, colour: "#4dd8ff" };
+    state.banner = { text: "DRIFT BOOST!", sub: "Drift the bend. Ride the wake. Boost past.", until: state.time + 999, colour: "#4dd8ff" };
     return true;
   }
 
@@ -71,7 +71,7 @@ export function applyShotPreset(state, name) {
     rivals[5].spin = 0.55; // a pepper just landed: exactly one spin
     state.hazards.push({ z: player.z - RACE.segmentLength * 2.4, lane: -0.35, owner: player, life: 20, armed: 0 });
     updatePlaces(karts, track);
-    state.banner = { text: "TRIPLE COMET!", sub: "Last place rolls the best items — comeback time", until: state.time + 999, colour: "#ffd60a" };
+    state.banner = { text: "TRIPLE COMET!", sub: "Last place rolls the best items", until: state.time + 999, colour: "#ffd60a" };
     return true;
   }
 

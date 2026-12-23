@@ -4,8 +4,10 @@
 [![rank](https://make.fun/badge/best-kart-racer-game-20261222-1600/RenaLarsy/marmalade-reef-grand-prix/rank.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-kart-racer-game-20261222-1600)
 [![reward](https://make.fun/badge/best-kart-racer-game-20261222-1600/RenaLarsy/marmalade-reef-grand-prix/reward.svg)](https://make.fun/bounty/best-kart-racer-game-20261222-1600?utm_source=github&utm_medium=readme&utm_campaign=best-kart-racer-game-20261222-1600)
 
-A sunset kart racer around a tropical lagoon, built for make.fun's
-"Make the best kart racer game" bounty ($100 in USDC).
+**Drift the bend. Ride the wake. Boost past.** A sunset kart racer around
+a tropical lagoon — eight karts, three laps, comeback items, and a hidden
+shortcut that pays off on the final lap. Built for make.fun's "Make the
+best kart racer game" bounty ($100 in USDC).
 
 Eight karts, three laps, one chequered arch. The circuit is built from named
 sections worth learning — Harbour Straight, Palm S-Bends, Coral Climb, the
@@ -15,9 +17,8 @@ past the pack if they find it.
 
 - **Drift with intent:** hold SHIFT while steering through a bend; blue
   sparks turn orange, release for a boost that reads.
-- **Wake Draft:** tuck in right behind a rival and ride the reef wake they
-  churn up — the HUD meter fills, gaps ahead/behind tick live in seconds,
-  and a full meter throws you past with a boost.
+- **Wake Draft:** tuck in behind a rival, fill the meter, boost past —
+  live gaps ahead/behind keep every overtake honest.
 - **Tidal Surge:** on the final lap the tide turns and runs harder through
   the Tidepool Cut, so the brave shortcut line is worth most exactly when
   the race is decided.
